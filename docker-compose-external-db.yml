@@ -1,0 +1,66 @@
+version: '3.8'
+
+# Simplified docker-compose using external MySQL database
+# This version doesn't include MySQL container - uses CleverCloud external database
+
+services:
+  # Risk Central Mock Service
+  risk-central-mock:
+    build:
+      context: ./risk-central-mock-service
+      dockerfile: Dockerfile
+    container_name: risk-central-mock
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - coopcredit-network
+    restart: unless-stopped
+
+  # Credit Application Service (using external MySQL)
+  credit-application-service:
+    build:
+      context: ./springboot_exam
+      dockerfile: Dockerfile
+    container_name: credit-application-service
+    ports:
+      - "8080:8080"
+    environment:
+      # External Database Configuration (CleverCloud)
+      - SPRING_DATASOURCE_URL=jdbc:mysql://b75w3mkywq1wdr0qchyi-mysql.services.clever-cloud.com:3306/b75w3mkywq1wdr0qchyi
+      - SPRING_DATASOURCE_USERNAME=umseevha9jor2pvy
+      - SPRING_DATASOURCE_PASSWORD=1hgR3lFL7d0zIj1DIztJ
+
+      # Risk Central Service URL
+      - RISK_CENTRAL_URL=http://risk-central-mock:8081/risk-evaluation
+
+      # JWT Configuration
+      - JWT_SECRET=5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437
+      - JWT_EXPIRATION=86400000
+
+      # Spring Profile
+      - SPRING_PROFILES_ACTIVE=prod
+    depends_on:
+      risk-central-mock:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    networks:
+      - coopcredit-network
+    restart: unless-stopped
+
+networks:
+  coopcredit-network:
+    driver: bridge
+

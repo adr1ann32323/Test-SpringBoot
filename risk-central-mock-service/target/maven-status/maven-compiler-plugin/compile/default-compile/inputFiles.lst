@@ -1,0 +1,5 @@
+/home/coders/Documentos/test_springboot/Test-SpringBoot/risk-central-mock-service/src/main/java/com/springboot/riskcentralmock/RiskCentralMockApplication.java
+/home/coders/Documentos/test_springboot/Test-SpringBoot/risk-central-mock-service/src/main/java/com/springboot/riskcentralmock/controller/RiskEvaluationController.java
+/home/coders/Documentos/test_springboot/Test-SpringBoot/risk-central-mock-service/src/main/java/com/springboot/riskcentralmock/dto/RiskEvaluationRequest.java
+/home/coders/Documentos/test_springboot/Test-SpringBoot/risk-central-mock-service/src/main/java/com/springboot/riskcentralmock/dto/RiskEvaluationResponse.java
+/home/coders/Documentos/test_springboot/Test-SpringBoot/risk-central-mock-service/src/main/java/com/springboot/riskcentralmock/service/RiskEvaluationService.java

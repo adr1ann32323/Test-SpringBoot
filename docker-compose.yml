@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # MySQL Database (optional - can use external)
+  mysql:
+    image: mysql:8.0
+    container_name: coopcredit-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: coopcredit
+      MYSQL_USER: coopcredit_user
+      MYSQL_PASSWORD: coopcredit_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - coopcredit-network
+
+  # Risk Central Mock Service
+  risk-central-mock:
+    build:
+      context: ./risk-central-mock-service
+      dockerfile: Dockerfile
+    container_name: risk-central-mock
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - coopcredit-network
+    restart: unless-stopped
+
+  # Credit Application Service
+  credit-application-service:
+    build:
+      context: ./springboot_exam
+      dockerfile: Dockerfile
+    container_name: credit-application-service
+    ports:
+      - "8080:8080"
+    environment:
+      # Database Configuration (using docker mysql)
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/coopcredit?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=coopcredit_user
+      - SPRING_DATASOURCE_PASSWORD=coopcredit_pass
+
+      # Risk Central Service URL
+      - RISK_CENTRAL_URL=http://risk-central-mock:8081/risk-evaluation
+
+      # JWT Configuration
+      - JWT_SECRET=5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437
+      - JWT_EXPIRATION=86400000
+
+      # Spring Profile
+      - SPRING_PROFILES_ACTIVE=prod
+    depends_on:
+      mysql:
+        condition: service_healthy
+      risk-central-mock:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    networks:
+      - coopcredit-network
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  coopcredit-network:
+    driver: bridge
+

@@ -1,0 +1,414 @@
+{
+  "info": {
+    "name": "CoopCredit API - Complete Collection",
+    "description": "Complete API collection for CoopCredit credit management system with all endpoints and examples",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"testpass123\",\n  \"email\": \"testuser@example.com\",\n  \"roles\": [\"ROLE_AFFILIATE\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user. Available roles: ROLE_ADMIN, ROLE_ANALYST, ROLE_AFFILIATE"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"jwt_token\", jsonData.token);",
+                  "    pm.collectionVariables.set(\"jwt_token\", jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"analyst\",\n  \"password\": \"analyst123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login and get JWT token. Token is automatically saved to collection variable."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Affiliates",
+      "item": [
+        {
+          "name": "Get All Affiliates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/affiliates",
+              "host": ["{{base_url}}"],
+              "path": ["api", "affiliates"]
+            },
+            "description": "Get list of all affiliates. Requires authentication."
+          }
+        },
+        {
+          "name": "Get Affiliate by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/affiliates/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "affiliates", "1"]
+            },
+            "description": "Get affiliate by ID"
+          }
+        },
+        {
+          "name": "Get Affiliate by Document",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/affiliates/document/1017654321",
+              "host": ["{{base_url}}"],
+              "path": ["api", "affiliates", "document", "1017654321"]
+            },
+            "description": "Search affiliate by document number"
+          }
+        },
+        {
+          "name": "Create Affiliate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": \"1234567890\",\n  \"name\": \"Juan Perez\",\n  \"salary\": 5000000,\n  \"affiliationDate\": \"2024-01-15\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/affiliates",
+              "host": ["{{base_url}}"],
+              "path": ["api", "affiliates"]
+            },
+            "description": "Create new affiliate. Requires ANALYST or ADMIN role."
+          }
+        },
+        {
+          "name": "Update Affiliate",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": \"1234567890\",\n  \"name\": \"Juan Carlos Perez\",\n  \"salary\": 5500000,\n  \"affiliationDate\": \"2024-01-15\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/affiliates/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "affiliates", "1"]
+            },
+            "description": "Update affiliate information. Requires ANALYST or ADMIN role."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credit Applications",
+      "item": [
+        {
+          "name": "Get All Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/applications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications"]
+            },
+            "description": "Get all credit applications"
+          }
+        },
+        {
+          "name": "Get Application by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/applications/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1"]
+            },
+            "description": "Get application by ID with full details including risk evaluation"
+          }
+        },
+        {
+          "name": "Get Pending Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/applications/pending",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "pending"]
+            },
+            "description": "Get all applications with PENDING status. Used by analysts for evaluation."
+          }
+        },
+        {
+          "name": "Get Applications by Affiliate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/applications/affiliate/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "affiliate", "1"]
+            },
+            "description": "Get all applications for a specific affiliate"
+          }
+        },
+        {
+          "name": "Create Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"affiliateId\": 1,\n  \"requestedAmount\": 10000000,\n  \"term\": 36,\n  \"proposedRate\": 12.5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/applications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications"]
+            },
+            "description": "Create new credit application. Application starts in PENDING status."
+          }
+        },
+        {
+          "name": "Evaluate Application",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/applications/1/evaluate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1", "evaluate"]
+            },
+            "description": "Evaluate a PENDING application. Requires ANALYST or ADMIN role. System will:\n1. Validate affiliate status\n2. Check seniority\n3. Call Risk Central service\n4. Validate maximum amount\n5. Validate payment/income ratio\n6. Auto-approve or reject"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Observability",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/health",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "health"]
+            },
+            "description": "Check if service is UP"
+          }
+        },
+        {
+          "name": "Metrics",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/metrics",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "metrics"]
+            },
+            "description": "List all available metrics"
+          }
+        },
+        {
+          "name": "HTTP Metrics",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/metrics/http.server.requests",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "metrics", "http.server.requests"]
+            },
+            "description": "HTTP request metrics"
+          }
+        },
+        {
+          "name": "Prometheus Metrics",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/prometheus",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "prometheus"]
+            },
+            "description": "Metrics in Prometheus format"
+          }
+        },
+        {
+          "name": "Info",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/info",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "info"]
+            },
+            "description": "Application information"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Risk Central Mock Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["health"]
+            },
+            "description": "Check if Risk Central Mock Service is UP"
+          }
+        },
+        {
+          "name": "Evaluate Risk",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"1017654321\",\n  \"monto\": 10000000,\n  \"plazo\": 36\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/risk-evaluation",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["risk-evaluation"]
+            },
+            "description": "Directly call Risk Central service. Returns deterministic score based on document hash."
+          }
+        }
+      ]
+    }
+  ]
+}
+

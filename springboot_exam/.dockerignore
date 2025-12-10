@@ -1,0 +1,18 @@
+# Docker ignore file for Credit Application Service
+target/
+!target/*.jar
+.mvn/
+mvnw
+mvnw.cmd
+*.log
+*.tmp
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.md
+.git/
+.gitignore
+Dockerfile
+docker-compose*.yml
+

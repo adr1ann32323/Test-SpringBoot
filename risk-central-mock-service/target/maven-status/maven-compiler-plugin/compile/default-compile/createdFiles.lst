@@ -1,0 +1,5 @@
+com/springboot/riskcentralmock/service/RiskEvaluationService.class
+com/springboot/riskcentralmock/controller/RiskEvaluationController.class
+com/springboot/riskcentralmock/dto/RiskEvaluationRequest.class
+com/springboot/riskcentralmock/dto/RiskEvaluationResponse.class
+com/springboot/riskcentralmock/RiskCentralMockApplication.class

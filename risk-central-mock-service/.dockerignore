@@ -1,0 +1,14 @@
+# Docker ignore file for Risk Central Mock Service
+target/
+!target/*.jar
+*.log
+*.tmp
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.md
+.git/
+.gitignore
+Dockerfile
+
